@@ -1,0 +1,581 @@
+{% extends "base.html" %}
+
+{% block title %}Disruption Map · SC Intel Agent{% endblock %}
+
+{% block content %}
+<style>
+    .map-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .map-header h1 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 700;
+        color: #0F172A;
+    }
+
+    .map-header p {
+        margin: 4px 0 0 0;
+        font-size: 14px;
+        color: var(--gray);
+    }
+
+    .map-legend {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #334155;
+    }
+
+    .legend-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 4px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+    }
+
+    .map-layout {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 20px;
+        align-items: start;
+    }
+
+    #map-container {
+        width: 100%;
+        height: 560px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        position: relative;
+    }
+
+    #map {
+        width: 100%;
+        height: 100%;
+    }
+
+    #map-loading {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #f1f5f9;
+        gap: 12px;
+        z-index: 1000;
+        font-size: 14px;
+        color: var(--navy);
+        font-weight: 600;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        max-height: 560px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sidebar-header {
+        background: var(--navy);
+        color: white;
+        padding: 14px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .sidebar-count {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 2px 10px;
+        font-size: 12px;
+    }
+
+    .sidebar-list {
+        overflow-y: auto;
+        flex: 1;
+    }
+
+    .sidebar-item {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        cursor: pointer;
+        transition: background 0.15s;
+    }
+
+    .sidebar-item:hover {
+        background: #F8FAFC;
+    }
+
+    .sidebar-item.active {
+        background: #EFF6FF;
+        border-left: 3px solid var(--blue);
+    }
+
+    .sidebar-item-title {
+        font-size: 13px;
+        font-weight: 500;
+        color: #1E293B;
+        line-height: 1.4;
+        margin-bottom: 6px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .sidebar-item-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .sidebar-location {
+        font-size: 12px;
+        color: var(--gray);
+    }
+
+    .risk-pill {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 20px;
+        flex-shrink: 0;
+    }
+
+    .risk-critical {
+        background: #FEE2E2;
+        color: #991B1B;
+    }
+
+    .risk-high {
+        background: #FEF3C7;
+        color: #92400E;
+    }
+
+    .risk-medium {
+        background: #DBEAFE;
+        color: #1E40AF;
+    }
+
+    .no-data {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        color: var(--gray);
+        font-size: 14px;
+        gap: 8px;
+        text-align: center;
+    }
+
+    /* Leaflet popup custom style */
+    .leaflet-popup-content-wrapper {
+        border-radius: 10px !important;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15) !important;
+        padding: 0 !important;
+        overflow: hidden;
+    }
+
+    .leaflet-popup-content {
+        margin: 0 !important;
+        width: 300px !important;
+    }
+
+    .leaflet-popup-tip-container {
+        display: none;
+    }
+
+    .popup-inner {
+        font-family: 'Inter', sans-serif;
+    }
+
+    .popup-head {
+        background: var(--navy);
+        color: white;
+        padding: 12px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .popup-body {
+        padding: 12px 14px;
+    }
+
+    .popup-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        margin-bottom: 5px;
+        color: #475569;
+    }
+
+    .popup-row strong {
+        color: #1E293B;
+    }
+
+    .popup-snippet {
+        font-size: 12px;
+        color: #64748B;
+        line-height: 1.5;
+        margin: 8px 0;
+        padding: 8px;
+        background: #F8FAFC;
+        border-radius: 6px;
+        border-left: 3px solid var(--blue);
+    }
+
+    .popup-link {
+        display: block;
+        text-align: center;
+        margin-top: 8px;
+        padding: 8px;
+        background: var(--navy);
+        color: white;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .popup-link:hover {
+        background: var(--blue);
+    }
+
+    @media (max-width: 900px) {
+        .map-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+            max-height: 280px;
+        }
+
+        #map-container {
+            height: 380px;
+        }
+    }
+</style>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<!-- Header -->
+<div class="map-header">
+    <div>
+        <h1>🌍 Live Disruption Map</h1>
+        <p>Red markers = active high-risk supply chain disruptions · Click any marker to see the news</p>
+    </div>
+    <div class="map-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#DC2626;"></span> Critical (≥85)</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#F59E0B;"></span> High (70–84)</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#3B82F6;"></span> Medium (50–69)</span>
+    </div>
+</div>
+
+<!-- Map + Sidebar -->
+<div class="map-layout">
+    <div id="map-container">
+        <div id="map-loading">
+            <div class="spinner" style="width:36px;height:36px;border-width:4px;"></div>
+            Loading disruption data...
+        </div>
+        <div id="map"></div>
+    </div>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <span>🚨 Active Disruptions</span>
+            <span class="sidebar-count" id="sidebar-count">0</span>
+        </div>
+        <div class="sidebar-list" id="sidebar-list">
+            <div class="no-data">
+                <div class="spinner"></div>
+                Loading...
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // ── Location database ─────────────────────────────────────────────────────────
+    const LOCATIONS = [
+        { keys: ["mumbai", "nhava sheva", "jnpt", "jawaharlal nehru"], coords: [18.97, 72.83], name: "Mumbai, India" },
+        { keys: ["chennai", "madras"], coords: [13.08, 80.27], name: "Chennai, India" },
+        { keys: ["kolkata", "calcutta", "haldia"], coords: [22.57, 88.36], name: "Kolkata, India" },
+        { keys: ["delhi", "new delhi", "ncr"], coords: [28.61, 77.21], name: "New Delhi, India" },
+        { keys: ["gujarat", "mundra", "kandla", "surat", "ahmedabad"], coords: [22.30, 70.80], name: "Gujarat, India" },
+        { keys: ["india", "indian"], coords: [20.59, 78.96], name: "India" },
+        { keys: ["shanghai"], coords: [31.23, 121.47], name: "Shanghai, China" },
+        { keys: ["shenzhen"], coords: [22.54, 114.06], name: "Shenzhen, China" },
+        { keys: ["guangzhou", "canton"], coords: [23.13, 113.26], name: "Guangzhou, China" },
+        { keys: ["tianjin"], coords: [39.34, 117.36], name: "Tianjin, China" },
+        { keys: ["beijing"], coords: [39.90, 116.41], name: "Beijing, China" },
+        { keys: ["china", "chinese"], coords: [35.86, 104.20], name: "China" },
+        { keys: ["los angeles", "long beach", "san pedro"], coords: [33.77, -118.19], name: "Los Angeles, USA" },
+        { keys: ["new york", "new jersey", "port newark"], coords: [40.71, -74.01], name: "New York, USA" },
+        { keys: ["houston", "galveston"], coords: [29.76, -95.37], name: "Houston, USA" },
+        { keys: ["savannah"], coords: [32.08, -81.09], name: "Savannah, USA" },
+        { keys: ["seattle", "tacoma"], coords: [47.61, -122.33], name: "Seattle, USA" },
+        { keys: ["united states", "u.s.", "american"], coords: [37.09, -95.71], name: "USA" },
+        { keys: ["rotterdam"], coords: [51.92, 4.48], name: "Rotterdam, Netherlands" },
+        { keys: ["hamburg"], coords: [53.58, 10.02], name: "Hamburg, Germany" },
+        { keys: ["antwerp"], coords: [51.22, 4.40], name: "Antwerp, Belgium" },
+        { keys: ["felixstowe", "southampton", "britain", "british", "england", "uk"], coords: [51.51, -0.13], name: "United Kingdom" },
+        { keys: ["germany", "german"], coords: [51.17, 10.45], name: "Germany" },
+        { keys: ["france", "french"], coords: [46.23, 2.21], name: "France" },
+        { keys: ["italy", "italian"], coords: [41.87, 12.57], name: "Italy" },
+        { keys: ["suez", "suez canal", "red sea"], coords: [30.01, 32.55], name: "Suez Canal, Egypt" },
+        { keys: ["dubai", "uae", "united arab", "abu dhabi", "jebel ali"], coords: [25.20, 55.27], name: "Dubai, UAE" },
+        { keys: ["saudi", "riyadh", "jeddah"], coords: [23.89, 45.08], name: "Saudi Arabia" },
+        { keys: ["iran", "hormuz", "strait of hormuz"], coords: [32.43, 53.69], name: "Iran" },
+        { keys: ["singapore", "malacca", "strait of malacca"], coords: [1.35, 103.82], name: "Singapore" },
+        { keys: ["taiwan", "taipei"], coords: [23.70, 120.96], name: "Taiwan" },
+        { keys: ["south korea", "korea", "busan", "incheon"], coords: [35.91, 127.77], name: "South Korea" },
+        { keys: ["japan", "tokyo", "osaka", "yokohama", "nagoya"], coords: [36.20, 138.25], name: "Japan" },
+        { keys: ["vietnam", "ho chi minh", "hanoi", "haiphong"], coords: [14.06, 108.28], name: "Vietnam" },
+        { keys: ["malaysia", "klang", "port klang"], coords: [3.14, 101.69], name: "Malaysia" },
+        { keys: ["indonesia", "jakarta", "tanjung priok"], coords: [-0.79, 113.92], name: "Indonesia" },
+        { keys: ["bangladesh", "chittagong", "dhaka"], coords: [23.69, 90.36], name: "Bangladesh" },
+        { keys: ["pakistan", "karachi"], coords: [30.38, 69.35], name: "Pakistan" },
+        { keys: ["sri lanka", "colombo"], coords: [7.87, 80.77], name: "Sri Lanka" },
+        { keys: ["south africa", "durban", "cape town", "johannesburg"], coords: [-30.56, 22.94], name: "South Africa" },
+        { keys: ["nigeria", "lagos", "apapa"], coords: [9.08, 8.68], name: "Nigeria" },
+        { keys: ["egypt", "cairo", "alexandria", "port said"], coords: [26.82, 30.80], name: "Egypt" },
+        { keys: ["kenya", "mombasa", "nairobi"], coords: [-0.02, 37.91], name: "Kenya" },
+        { keys: ["brazil", "santos", "rio de janeiro", "sao paulo"], coords: [-14.24, -51.93], name: "Brazil" },
+        { keys: ["mexico", "manzanillo", "veracruz"], coords: [23.63, -102.55], name: "Mexico" },
+        { keys: ["panama", "panama canal"], coords: [8.54, -80.78], name: "Panama Canal" },
+        { keys: ["russia", "russian", "vladivostok"], coords: [61.52, 105.32], name: "Russia" },
+        { keys: ["ukraine", "ukrainian", "odessa"], coords: [48.38, 31.17], name: "Ukraine" },
+        { keys: ["australia", "sydney", "melbourne", "fremantle"], coords: [-25.27, 133.78], name: "Australia" },
+        { keys: ["canada", "vancouver", "montreal", "halifax"], coords: [56.13, -106.35], name: "Canada" },
+    ];
+
+    function detectLocation(text) {
+        const lower = text.toLowerCase();
+        for (const loc of LOCATIONS) {
+            for (const key of loc.keys) {
+                if (lower.includes(key)) return loc;
+            }
+        }
+        return null;
+    }
+
+    function getRiskColor(score) {
+        if (score >= 85) return "#DC2626";
+        if (score >= 70) return "#F59E0B";
+        return "#3B82F6";
+    }
+
+    function getRiskPillClass(score) {
+        if (score >= 85) return "risk-critical";
+        if (score >= 70) return "risk-high";
+        return "risk-medium";
+    }
+
+    function formatCategory(cat) {
+        return (cat || "unknown").replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function truncate(str, n) {
+        if (!str) return "No preview available.";
+        return str.length > n ? str.slice(0, n) + "…" : str;
+    }
+
+    // ── Map init ──────────────────────────────────────────────────────────────────
+    const map = L.map("map", {
+        center: [20, 15],
+        zoom: 2,
+        minZoom: 2,
+        zoomControl: true,
+    });
+
+    // OpenStreetMap tiles — completely free
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        maxZoom: 18,
+    }).addTo(map);
+
+    let markerObjects = [];   // { marker, article, loc, idx }
+    let activeIdx = null;
+
+    // ── Load disruption data ──────────────────────────────────────────────────────
+    async function loadDisruptions() {
+        try {
+            const res = await fetch("/api/map-articles");
+            const data = await res.json();
+
+            // All articles except no_disruption, sorted highest risk first
+            const all = (data.articles || [])
+                .filter(a => a.category !== "no_disruption")
+                .sort((a, b) => (b.risk_score || 0) - (a.risk_score || 0));
+
+            // Find highest risk score per location
+            const locationHighest = {};
+            all.forEach(art => {
+                const loc = detectLocation((art.title || "") + " " + (art.body_snippet || ""));
+                if (!loc) return;
+                const key = loc.name;
+                if (!locationHighest[key]) locationHighest[key] = art.risk_score || 0;
+            });
+
+            // If a location has a critical (>=85), only show critical markers there.
+            // Otherwise show all markers for that location (green + yellow + red).
+            const articles = all.filter(art => {
+                const loc = detectLocation((art.title || "") + " " + (art.body_snippet || ""));
+                if (!loc) return false;
+                const highest = locationHighest[loc.name] || 0;
+                const score = art.risk_score || 0;
+                if (highest >= 85) return score >= 85;
+                return true;
+            });
+
+            document.getElementById("map-loading").style.display = "none";
+            renderMarkers(articles);
+            renderSidebar(all); // sidebar shows everything
+        } catch (err) {
+            document.getElementById("map-loading").innerHTML =
+                '<span style="color:#DC2626;font-weight:600;">⚠ Failed to load disruption data</span>';
+        }
+    }
+
+    function makeCircleIcon(color, size) {
+        return L.divIcon({
+            className: "",
+            html: `<div style="
+            width:${size}px;height:${size}px;
+            background:${color};
+            border:2.5px solid white;
+            border-radius:50%;
+            box-shadow:0 2px 6px rgba(0,0,0,0.35);
+            cursor:pointer;
+        "></div>`,
+            iconSize: [size, size],
+            iconAnchor: [size / 2, size / 2],
+            popupAnchor: [0, -(size / 2 + 4)],
+        });
+    }
+
+    function buildPopupHTML(art, locName) {
+        return `<div class="popup-inner">
+        <div class="popup-head">${art.title || "Untitled"}</div>
+        <div class="popup-body">
+            <div class="popup-row"><span>📍 Location</span><strong>${locName}</strong></div>
+            <div class="popup-row"><span>🏷️ Category</span><strong>${formatCategory(art.category)}</strong></div>
+            <div class="popup-row"><span>⚠️ Risk Score</span><strong>${art.risk_score || 0} / 100</strong></div>
+            <div class="popup-row"><span>📰 Source</span><strong>${art.source || "—"}</strong></div>
+            <div class="popup-snippet">${truncate(art.body_snippet, 160)}</div>
+            <a href="${art.url || '#'}" class="popup-link" target="_blank" rel="noopener">
+                Read Full Article →
+            </a>
+        </div>
+    </div>`;
+    }
+
+    function renderMarkers(articles) {
+        markerObjects.forEach(m => map.removeLayer(m.marker));
+        markerObjects = [];
+
+        articles.forEach((art, idx) => {
+            const loc = detectLocation((art.title || "") + " " + (art.body_snippet || ""));
+            if (!loc) return;
+
+            const score = art.risk_score || 0;
+            const color = getRiskColor(score);
+            const size = score >= 85 ? 20 : score >= 70 ? 15 : 11;
+
+            // Slight random offset so overlapping cities don't stack perfectly
+            const jitter = () => (Math.random() - 0.5) * 0.6;
+            const latlng = [loc.coords[0] + jitter(), loc.coords[1] + jitter()];
+
+            const marker = L.marker(latlng, { icon: makeCircleIcon(color, size), zIndexOffset: score })
+                .addTo(map)
+                .bindPopup(buildPopupHTML(art, loc.name), {
+                    maxWidth: 310,
+                    className: "custom-popup",
+                });
+
+            marker.on("click", () => highlightSidebar(idx));
+
+            markerObjects.push({ marker, article: art, loc, idx });
+        });
+    }
+
+    function renderSidebar(articles) {
+        const list = document.getElementById("sidebar-list");
+        const count = document.getElementById("sidebar-count");
+
+        if (!articles.length) {
+            list.innerHTML = `<div class="no-data">✅ No high-risk disruptions right now</div>`;
+            count.textContent = "0";
+            return;
+        }
+
+        count.textContent = articles.length;
+        list.innerHTML = articles.map((art, idx) => {
+            const loc = detectLocation((art.title || "") + " " + (art.body_snippet || ""));
+            const locName = loc ? loc.name : "Location unknown";
+            const pillCls = getRiskPillClass(art.risk_score || 0);
+            return `<div class="sidebar-item" id="sb-${idx}" onclick="focusArticle(${idx})">
+            <div class="sidebar-item-title">${art.title || "Untitled"}</div>
+            <div class="sidebar-item-meta">
+                <span class="sidebar-location">📍 ${locName}</span>
+                <span class="risk-pill ${pillCls}">${art.risk_score || 0}</span>
+            </div>
+        </div>`;
+        }).join("");
+    }
+
+    function focusArticle(idx) {
+        const entry = markerObjects.find(m => m.idx === idx);
+        if (!entry) return;
+        map.setView(entry.marker.getLatLng(), 5, { animate: true });
+        entry.marker.openPopup();
+        highlightSidebar(idx);
+    }
+
+    function highlightSidebar(idx) {
+        document.querySelectorAll(".sidebar-item").forEach(el => el.classList.remove("active"));
+        const el = document.getElementById(`sb-${idx}`);
+        if (el) { el.classList.add("active"); el.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+        activeIdx = idx;
+    }
+
+    loadDisruptions();
+</script>
+{% endblock %}

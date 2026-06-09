@@ -262,6 +262,36 @@ def trigger_run():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
+@app.route("/map", methods=["GET"])
+def map_view():
+    try:
+        return render_template("map.html")
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+ 
+ 
+@app.route("/api/map-articles", methods=["GET"])
+def get_map_articles():
+    """Returns all classified articles for the disruption map."""
+    try:
+        db = get_db()
+        articles = list(
+            db.articles.find({"classified": True})
+            .sort("risk_score", -1)
+            .limit(200)
+        )
+        for a in articles:
+            a.pop("_id", None)
+            if "classified_at" in a and hasattr(a["classified_at"], "isoformat"):
+                a["classified_at"] = a["classified_at"].isoformat()
+            if "published_at" in a and hasattr(a["published_at"], "isoformat"):
+                a["published_at"] = a["published_at"].isoformat()
+        return jsonify({"articles": articles, "count": len(articles)})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+ 
+
 if __name__ == "__main__":
     app.run(
         debug=False, 

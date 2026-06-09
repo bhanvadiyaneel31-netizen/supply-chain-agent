@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,7 +23,7 @@
             --light: #F8FAFC;
             --white: #FFFFFF;
             --border: #E2E8F0;
-            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         }
 
         * {
@@ -52,7 +53,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 0 24px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
         .navbar-brand {
@@ -118,10 +119,21 @@
             overflow: hidden;
         }
 
-        .stat-card.border-blue { border-left: 4px solid var(--blue); }
-        .stat-card.border-red { border-left: 4px solid var(--red); }
-        .stat-card.border-amber { border-left: 4px solid var(--amber); }
-        .stat-card.border-green { border-left: 4px solid var(--green); }
+        .stat-card.border-blue {
+            border-left: 4px solid var(--blue);
+        }
+
+        .stat-card.border-red {
+            border-left: 4px solid var(--red);
+        }
+
+        .stat-card.border-amber {
+            border-left: 4px solid var(--amber);
+        }
+
+        .stat-card.border-green {
+            border-left: 4px solid var(--green);
+        }
 
         .stat-header {
             display: flex;
@@ -307,9 +319,11 @@
             width: 6px;
             height: 6px;
         }
+
         ::-webkit-scrollbar-track {
             background: var(--light);
         }
+
         ::-webkit-scrollbar-thumb {
             background: var(--navy);
             border-radius: 3px;
@@ -326,8 +340,13 @@
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
         /* Footer */
@@ -338,7 +357,7 @@
             padding: 16px;
             font-size: 13px;
             margin-top: auto;
-            border-top: 1px solid rgba(255,255,255,0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         /* Responsive Layouts */
@@ -352,21 +371,30 @@
             .stat-grid {
                 grid-template-columns: 1fr;
             }
+
             .navbar {
                 padding: 0 16px;
             }
+
             .main-content {
                 padding: 16px;
             }
         }
     </style>
 </head>
+
 <body>
     <nav class="navbar">
         <a href="/" class="navbar-brand">
             <span>⚡</span> SC Intel Agent
         </a>
-        <div class="navbar-clock" id="nav-clock">00:00:00</div>
+        <div style="display:flex;align-items:center;gap:16px;">
+            # <a href="/map" style="color:white;font-size:13px;font-weight:600;text-decoration:none;
+#            background:rgba(255,255,255,0.15);padding:6px 12px;border-radius:6px;">
+                # 🌍 Disruption Map
+                # </a>
+            # <div class="navbar-clock" id="nav-clock">00:00:00</div>
+            # </div>
     </nav>
 
     <main class="main-content">
@@ -393,4 +421,5 @@
         updateClock();
     </script>
 </body>
+
 </html>
