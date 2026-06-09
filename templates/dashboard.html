@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}Supply Chain Intelligence Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    /* Dashboard Specific Styles */
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .header-info h1 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 700;
+        color: #0F172A;
+    }
+
+    .header-info p {
+        margin: 4px 0 0 0;
+        font-size: 14px;
+        color: var(--gray);
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .update-timestamp {
+        font-size: 13px;
+        color: var(--gray);
+        background: #EDF2F7;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 500;
+    }
+
+    .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .card-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin: 0 0 16px 0;
+        color: #1E293B;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 10px;
+    }
+
+    /* Risk Dot indicator */
+    .risk-dot {
+        height: 10px;
+        width: 10px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    .risk-dot.red { background-color: var(--red); }
+    .risk-dot.yellow { background-color: var(--amber); }
+    .risk-dot.green { background-color: var(--green); }
+
+    /* Loading Overlay */
+    #loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(248, 250, 252, 0.95);
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
+        transition: opacity 0.3s ease;
+    }
+
+    #loading-overlay.fade-out {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .loading-text {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--navy);
+    }
+
+    @media (max-width: 768px) {
+        .charts-grid {
+            grid-template-columns: 1fr;
+        }
+        .dashboard-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .header-actions {
+            justify-content: space-between;
+        }
+    }
+</style>
+
+<!-- Full page loading overlay -->
+<div id="loading-overlay">
+    <div class="spinner" style="width: 40px; height: 40px; border-width: 4px;"></div>
+    <div class="loading-text">Loading supply chain dashboard...</div>
+</div>
+
+<!-- Header -->
+<div class="dashboard-header">
+    <div class="header-info">
+        <h1>Supply Chain Intelligence Dashboard</h1>
+        <p>Live disruption monitoring · Auto-updates every 60s</p>
+    </div>
+    <div class="header-actions">
+        <span class="update-timestamp">Last updated: <span id="last-updated">never</span></span>
+        <button id="trigger-btn" class="btn btn-primary">
+            <span>▶</span> Run Pipeline Now
+        </button>
+    </div>
+</div>
+
+<!-- Stats cards row -->
+<div class="stat-grid">
+    <div class="stat-card border-blue">
+        <div class="stat-header">
+            <span class="stat-label">Total Articles</span>
+            <span class="stat-icon">📰</span>
+        </div>
+        <div class="stat-value" id="stat-total">0</div>
+    </div>
+    <div class="stat-card border-red">
+        <div class="stat-header">
+            <span class="stat-label">High Risk Alerts</span>
+            <span class="stat-icon">🚨</span>
+        </div>
+        <div class="stat-value" id="stat-flagged">0</div>
+    </div>
+    <div class="stat-card border-amber">
+        <div class="stat-header">
+            <span class="stat-label">Avg Risk Score</span>
+            <span class="stat-icon">📊</span>
+        </div>
+        <div class="stat-value" id="stat-avg-risk">0.0</div>
+    </div>
+    <div class="stat-card border-green">
+        <div class="stat-header">
+            <span class="stat-label">Last Pipeline Run</span>
+            <span class="stat-icon">🕐</span>
+        </div>
+        <div class="stat-value" id="stat-last-run" style="font-size: 16px; margin-top: 20px;">Never</div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="charts-grid">
+    <div class="card">
+        <h3 class="card-title">Disruption Categories</h3>
+        <div style="position: relative; height: 220px; display: flex; justify-content: center; align-items: center;">
+            <canvas id="categoryChart"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <h3 class="card-title">Risk Score Distribution</h3>
+        <div style="position: relative; height: 220px;">
+            <canvas id="riskChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Article Feed Card -->
+<div class="card">
+    <h3 class="card-title">Latest Articles</h3>
+    
+    <!-- Filter bar -->
+    <div class="filter-bar" id="filter-bar">
+        <button class="btn filter-btn active" data-category="all">All</button>
+        <button class="btn filter-btn" data-category="port_strike">Port Strike</button>
+        <button class="btn filter-btn" data-category="weather_event">Weather Event</button>
+        <button class="btn filter-btn" data-category="price_spike">Price Spike</button>
+        <button class="btn filter-btn" data-category="factory_shutdown">Factory Shutdown</button>
+        <button class="btn filter-btn" data-category="high_risk">🚨 High Risk Only</button>
+    </div>
+
+    <!-- Article Table -->
+    <div class="table-wrap">
+        <table id="articles-table">
+            <thead>
+                <tr>
+                    <th style="width: 50px; text-align: center;">Risk</th>
+                    <th>Title</th>
+                    <th style="width: 150px;">Category</th>
+                    <th style="width: 120px;">Source</th>
+                    <th style="width: 150px;">Score</th>
+                    <th style="width: 100px;">Time</th>
+                </tr>
+            </thead>
+            <tbody id="articles-body">
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 24px; color: var(--gray);">
+                        <div class="spinner" style="margin: 0 auto 10px auto;"></div>
+                        Loading articles...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Run History Logs Card -->
+<div class="card">
+    <h3 class="card-title">Pipeline Run History</h3>
+    <div class="table-wrap">
+        <table id="logs-table">
+            <thead>
+                <tr>
+                    <th>Run Time</th>
+                    <th>Fetched</th>
+                    <th>New</th>
+                    <th>Classified</th>
+                    <th>Flagged</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="logs-body">
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 16px; color: var(--gray);">
+                        Loading logs...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Load script at deferred runtime -->
+<script src="/static/dashboard.js" defer></script>
+{% endblock %}

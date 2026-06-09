@@ -1,0 +1,81 @@
+text,label
+"LA Port Workers Begin Indefinite Strike Over Wage Dispute Thousands of containers stuck as dockworkers walk off the job at Los Angeles port.",port_strike
+"Rotterdam Port Enters Third Day of Gridlock as Crane Operators Walk Out Cargo handling drops by 80% as major European trade hub faces strike action.",port_strike
+"Strike at Port of Vancouver Halts Grain Exports Terminals across western Canada are locked down as grain handlers go on strike.",port_strike
+"Strait of Malacca Port Services Suspended due to Local Union Strike Tugs and pilotage services remain unavailable as workers protest contracts.",port_strike
+"Australian Dockworkers Announce Rolling Strikes Across Major Harbors Maritime union schedules strikes affecting Sydney and Melbourne ports next week.",port_strike
+"Felixstowe Port Workers Reject New Pay Offer Voting to Extend Strike Industrial action set to continue for another two weeks disrupting UK trade.",port_strike
+"Singapore Port Congestion Climbs as Feeder Vessel Crews Go on Strike Short-haul container ship crews stop work over safety and shift length concerns.",port_strike
+"Seattle Port Shuts Down Terminals Amid Wildcat Dockworker Strike Unannounced walkouts leave cargo vessels waiting in Puget Sound.",port_strike
+"Santos Port Strike Threatens Brazil Coffee and Soy Exports Port operators and labor unions fail to reach agreement on pension benefits.",port_strike
+"Hamburg Dockers Vote for Strike Over Inflation Pay Claims Port of Hamburg faces immediate work stoppage starting Thursday evening.",port_strike
+"Key Indian Ports Paralyzed by Nationwide Federation Strike Dock workers at Mumbai and Chennai join strike demanding wage revisions.",port_strike
+"Shanghai Port Tugboat Operators Launch Strike Halting Shipping Incoming cargo ships are unable to dock due to sudden tug operator walkout.",port_strike
+"Antwerp Port Clerical Staff Vote for 48-Hour Strike Cargo planning and customs clearance grind to a halt due to union walkout.",port_strike
+"Piraeus Port Workers Announce Strike to Demand Safety Upgrades Greek port union shuts down container terminals following union dispute.",port_strike
+"Oakland Dockworkers Strike Over Automation Plans Longshoremen block terminal gates protesting the deployment of automated straddle carriers.",port_strike
+"Montreal Port Strike Disrupts Key East Coast Logistics Routes Maritime employers lock out longshoremen after workers reject final contract offer.",port_strike
+"Flood Waters Submerge Key Manufacturing Zone in Chennai Heavy monsoon rains have shut down 3 major auto part suppliers in Tamil Nadu.",weather_event
+"Typhoon Gaemi Slams Into Taiwan Forcing High-Tech Fab Evacuations Severe winds and flash floods halt semiconductor production in Hsinchu.",weather_event
+"Record Blizzard Cuts Off Major Freight Rail Corridors in Rockies Heavy snowfall blocks key passes halting transcontinental cargo shipments.",weather_event
+"Drought Shrinks Panama Canal Capacity to Record Lows Low water levels force authorities to slash daily vessel transits by half.",weather_event
+"Wildfire Closes Trans-Canada Highway Disrupting Supply Lines Out-of-control blazes in British Columbia force detours for freight trucks.",weather_event
+"Hurricane Ida Knocks Out Gulf Coast Petrochemical Plants Severe storm surge and wind damage trigger widespread power outages at chemical hubs.",weather_event
+"Monsoon Landslide Buries Main Logistics Highway in Vietnam Trans-shipment routes to major northern ports blocked by thousands of tons of mud.",weather_event
+"Drought in Rhine River Halts Cargo Barges in Germany Water levels drop below critical threshold stopping transport of raw coal and steel.",weather_event
+"Severe Heatwave Triggers Power Outages in Sichuan Factory Belt Government orders industrial power cuts forcing aluminum smelters to shut down.",weather_event
+"Tornado Damages Major Logistics Fulfillment Center in Ohio Delivery operations are severely disrupted after warehouse suffers direct hit.",weather_event
+"Ice Storm Freezes Key Midwest Highway Interchanges Trucking traffic is suspended across Illinois and Indiana due to black ice.",weather_event
+"Flash Flooding Inundates Industrial Estate in Bangkok Factories manufacturing electronics report water damage to raw materials.",weather_event
+"Extreme Cold Snap Shuts Down Texas Energy Infrastructure Natural gas processing plants freeze up leading to rolling industrial blackouts.",weather_event
+"Super Typhoon Approaches Shanghai Forcing Port Evacuation Container terminals suspend operations as winds reach Category 4 strength.",weather_event
+"Drought Restricts Barges on Mississippi River Snarling Grain Transit Low water levels force shippers to reduce draft limits and barge counts.",weather_event
+"Landslides Block Major Alpine Rail Freight Route Between Italy and Austria Mud and rock debris halt container trains on the Brenner Pass corridor.",weather_event
+"Wheat Prices Spike Amid Severe Droughts in Midwest Commodity prices for grain reach a 5-year high as dry weather conditions destroy crops.",price_spike
+"Crude Oil Surges Past $100 per Barrel as Geopolitical Tensions Escrow OPEC supply concerns trigger rapid price increases across global markets.",price_spike
+"Copper Prices Reach All-Time High on Rising EV Battery Demand Severe shortages of refined copper spark bidding wars among manufacturers.",price_spike
+"Lithium Carbonate Prices Double in a Month Straining EV Makers Surge in demand combined with mining delays drives battery metal costs up.",price_spike
+"Natural Gas Prices Skyrocket in Europe After Pipeline Shutdown Suspension of major gas line triggers panic buying and spikes energy costs.",price_spike
+"Coffee Futures Reach Multi-Decade Highs Due to Bad Harvests Brazil crop failures drive arabica beans prices up on global exchanges.",price_spike
+"Steel Prices Surge 30% Amid High Raw Material Costs Higher iron ore prices and energy tariffs force mills to raise list prices.",price_spike
+"Aluminum Price Rallies to Record Levels as Smelter Capacity Curtailed High power prices in Europe force closures driving up metal costs.",price_spike
+"Cocoa Futures Exceed $10000 a Ton on West African Shortages Poor crop yields in Ivory Coast and Ghana trigger unprecedented price spike.",price_spike
+"Silicon Wafer Prices Set to Rise Following Quartz Shortage Leading manufacturers announce price hikes due to rising raw material expenses.",price_spike
+"Nickel Prices Climb as Major Exporter Imposes Export Ban Government restrictions on raw ore shipment trigger supply panic on LME.",price_spike
+"Cotton Prices Jump to 10-Year High on Poor Crop Yields Wet weather in major growing regions raises clothing production costs.",price_spike
+"Freight Shipping Container Rates Quadruple on Red Sea Rerouting Shortage of vessels and high insurance surcharges drive ocean spot rates up.",price_spike
+"Fertilizer Prices Surge Raising Concerns for Global Food Security Export restrictions on potash and ammonia cause farming input costs to soar.",price_spike
+"Cobalt Prices Rally Amid Supply Chain Bottlenecks in Africa Delays at ports in Durban block shipments of critical battery mineral.",price_spike
+"Coal Prices Spike to Record Highs on European Power Demand Supply shortages and high electricity consumption drive coal trading up.",price_spike
+"Major Auto Plant in Detroit Shuts Down due to Component Shortage Missing wire harnesses from suppliers halt production of popular SUVs.",factory_shutdown
+"Fire Destroys Key Semiconductor Packaging Plant in Malaysia Production suspended indefinitely after blaze damages cleanrooms and equipment.",factory_shutdown
+"Chemical Factory in Gujarat Halts Operations Following Explosion Company suspends production at intermediate plant after industrial accident.",factory_shutdown
+"Steel Mill Suspends Operations in Germany Over High Energy Costs Manufacturing is no longer viable at current natural gas price levels.",factory_shutdown
+"Lithium Refinery in Western Australia Suspends Processing for Maintenance Unexpected equipment wear forces plant shutdown for next three weeks.",factory_shutdown
+"Pharmaceutical Plant in North Carolina Closes After Tornado Strike Cleanup and structural repairs halt drug production at major facility.",factory_shutdown
+"Battery Maker Shuts Down European Factory Citing Lack of Raw Materials Delayed shipments of lithium carbonate force lines to remain idle.",factory_shutdown
+"Toy Manufacturer Closes Factory in Shenzhen due to Rising Labor Costs Operations relocated to Vietnam as manufacturing costs escalate.",factory_shutdown
+"Equipment Failure Forces Shutdown at Key Paper and Pulp Mill Specialty paper supplier halts production impacting packaging companies.",factory_shutdown
+"Textile Factory in Bangladesh Shuts Down Amid Safety Disputes Owners suspend operations at major plant over worker safety demands.",factory_shutdown
+"Aerospace Parts Factory Halts Work After Cyberattack Ransomware attack encrypts production systems forcing manual shutdown of lines.",factory_shutdown
+"Glass Factory Suspends Production as Furnaces Fail Sudden power grid failure causes molten glass to cool damaging furnaces.",factory_shutdown
+"Copper Smelter in Chile Halts Operations for Environmental Audits Local regulator orders temporary suspension over sulfur dioxide emissions.",factory_shutdown
+"Engine Plant in Japan Halts Assembly Over Compliance Discrepancies Automotive manufacturer halts output to investigate engine emissions data.",factory_shutdown
+"Fertilizer Plant in UK Shuts Down Operations Citing High Gas Prices Production of ammonia suspended indefinitely as energy costs rise.",factory_shutdown
+"Electronic Assembler in Vietnam Suspends Lines After Supplier Bankrupt Missing PCB components halt assembly of smartphones and tablets.",factory_shutdown
+"Retail Sales Show Steady Growth in First Quarter Consumer spending remains resilient across online and offline retail channels.",no_disruption
+"Logistics Firm Opens State-of-the-Art Distribution Center in Ohio New automated facility will improve shipping efficiency for Midwest customers.",no_disruption
+"New Trade Agreement Signed to Boost Economic Cooperation Trade deal between Canada and EU is expected to lower tariffs on goods.",no_disruption
+"Tech Giant Announces Next Generation AI Chip Development Company unveils plans to roll out high-efficiency processors next year.",no_disruption
+"Local Boutique Celebrates 10 Years in Chicago Downtown retail shop expands its product line and launches new website.",no_disruption
+"Solar Power Adoption Rates Double Across Residential Sector Lower solar panel costs and government tax credits drive solar growth.",no_disruption
+"Shipping Company Upgrades Fleet with Eco-Friendly Vessels New container ships designed to reduce carbon emissions by thirty percent.",no_disruption
+"Agricultural Cooperative Reports Record Crop Harvest This Season Favorable weather conditions lead to high yields of corn and soybeans.",no_disruption
+"Manufacturing Sector Shows Moderate Expansion in Monthly Survey PMI index rises slightly indicating stable growth in industrial output.",no_disruption
+"Central Bank Maintains Benchmarking Interest Rates at Current Levels Decision reflects stable economic growth and moderate inflation trends.",no_disruption
+"Electric Vehicle Registrations Surge in Major Urban Centers Growing network of fast-charging stations boosts EV sales.",no_disruption
+"New Standard for Supply Chain Data Security Released Industry consortium publishes guidelines to protect logistics networks from hacks.",no_disruption
+"Textile Company Launches Line of Recycled Cotton Products Brand partners with sustainable suppliers to reduce environmental footprint.",no_disruption
+"Biotech Firm Receives Regulatory Approval for New Treatment FDA clears therapeutic drug for distribution following clinical trials.",no_disruption
+"Automobile Manufacturer Unveils New Electric Sedan Model Vehicle features extended battery range and autonomous driving options.",no_disruption
+"Port Authority Reports Record Container Volume Handled Smooth operations and new crane systems allow faster vessel turnaround times.",no_disruption

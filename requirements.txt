@@ -1,0 +1,10 @@
+requests
+pymongo
+python-dotenv
+flask
+scikit-learn
+pandas
+numpy
+apscheduler
+playwright
+joblib
